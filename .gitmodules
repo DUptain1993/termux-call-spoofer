@@ -1,0 +1,6 @@
+[submodule "asterisk"]
+	path = asterisk
+	url = https://github.com/stuntbanana/asterisk.git
+[submodule "etc-asterisk"]
+	path = etc-asterisk
+	url = https://github.com/stuntbanana/etc-asterisk.git

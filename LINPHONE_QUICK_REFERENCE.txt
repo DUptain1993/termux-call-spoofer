@@ -1,0 +1,228 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║               FREE ASTERISK + LINPHONE - QUICK REFERENCE                 ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+📱 SETUP (ONE-TIME)
+════════════════════════════════════════════════════════════════════════════
+
+1. Run automated setup:
+   
+   cd /opt/stuntbanana
+   ./setup-linphone-free.sh
+
+2. Restart Asterisk:
+   
+   asterisk -rx "core restart now"
+
+3. Find your Asterisk IP:
+   
+   ip addr show | grep "inet "
+
+4. Install Linphone on phones/computers:
+   
+   Android/iOS: Download from App Store
+   Desktop: https://www.linphone.org/downloads
+
+════════════════════════════════════════════════════════════════════════════
+📞 LINPHONE CONFIGURATION
+════════════════════════════════════════════════════════════════════════════
+
+Open Linphone → Use SIP Account → Manual Configuration
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Extension 101                                                          │
+├────────────────────────────────────────────────────────────────────────┤
+│ Username:     101                                                      │
+│ Password:     Alice@12345                                              │
+│ Domain:       192.168.1.XXX  (your Asterisk IP)                        │
+│ Transport:    UDP                                                      │
+│ Display Name: Alice                                                    │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Extension 102                                                          │
+├────────────────────────────────────────────────────────────────────────┤
+│ Username:     102                                                      │
+│ Password:     Bob@12345                                                │
+│ Domain:       192.168.1.XXX  (your Asterisk IP)                        │
+│ Transport:    UDP                                                      │
+│ Display Name: Bob                                                      │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Extension 103                                                          │
+├────────────────────────────────────────────────────────────────────────┤
+│ Username:     103                                                      │
+│ Password:     Charlie@12345                                            │
+│ Domain:       192.168.1.XXX  (your Asterisk IP)                        │
+│ Transport:    UDP                                                      │
+│ Display Name: Charlie                                                  │
+└────────────────────────────────────────────────────────────────────────┘
+
+Also available: 104 (Diana), 105 (Eve)
+Same password pattern: [Name]@12345
+
+════════════════════════════════════════════════════════════════════════════
+🎯 FEATURE CODES (Dial from Linphone)
+════════════════════════════════════════════════════════════════════════════
+
+Basic Calling:
+  101-105    Call specific extension
+  200        Ring all extensions (group call)
+
+Voicemail:
+  *98        Check your voicemail (password: 1234)
+
+Testing:
+  *43        Echo test (hear yourself)
+  *44        Speaking clock
+  500        Playback test (hello world)
+  555        Hear your caller ID number
+  501        Music on hold
+
+Features:
+  *76        Enable Do Not Disturb
+  *77        Disable Do Not Disturb
+  9999       Conference room (multiple people)
+
+════════════════════════════════════════════════════════════════════════════
+🔧 ASTERISK COMMANDS
+════════════════════════════════════════════════════════════════════════════
+
+Start/Stop:
+  asterisk -c                      Start with console
+  asterisk -r                      Connect to running Asterisk
+  asterisk -rx "core stop now"     Stop Asterisk
+
+Status Checks:
+  asterisk -rx "pjsip show endpoints"        Check registrations
+  asterisk -rx "core show channels"          Active calls
+  asterisk -rx "pjsip show registrations"    Registration status
+  asterisk -rx "voicemail show users"        Voicemail boxes
+
+Debugging:
+  asterisk -rx "pjsip set logger on"         Enable SIP logging
+  asterisk -rx "core set verbose 5"          Increase verbosity
+  tail -f /var/log/asterisk/full             Watch logs
+
+Reload:
+  asterisk -rx "core reload"                 Reload all
+  asterisk -rx "dialplan reload"             Reload dialplan
+  asterisk -rx "module reload res_pjsip.so"  Reload PJSIP
+
+════════════════════════════════════════════════════════════════════════════
+📊 TESTING YOUR SETUP
+════════════════════════════════════════════════════════════════════════════
+
+Step 1: Check Linphone is registered
+   • Look for green "Connected" in Linphone
+   • Or: asterisk -rx "pjsip show endpoints"
+   • Should show: Avail (Available)
+
+Step 2: Test echo
+   • From Linphone, dial: *43
+   • Speak, should hear yourself
+
+Step 3: Call between extensions
+   • Device 1 (ext 101) calls: 102
+   • Device 2 (ext 102) should ring
+
+Step 4: Test voicemail
+   • Call 102 but don't answer (wait 30 sec)
+   • Leave message
+   • From ext 102, dial: *98
+   • Password: 1234
+
+Step 5: Conference call
+   • From ext 101, dial: 9999
+   • From ext 102, dial: 9999
+   • All should hear each other
+
+════════════════════════════════════════════════════════════════════════════
+🎨 CALLER ID CUSTOMIZATION
+════════════════════════════════════════════════════════════════════════════
+
+✅ What you CAN do (within your system):
+   • Set any name/number for your extensions
+   • Change caller ID dynamically in dialplan
+   • Show custom names to other extensions
+   • Test different caller ID scenarios
+
+⚠️  What you SHOULD NOT do:
+   • Spoof caller ID when calling PSTN (regular phones)
+   • This is ILLEGAL in most countries
+   • Only applies if you add a trunk provider later
+
+Edit caller ID in /etc/asterisk/pjsip.conf:
+
+   [101](endpoint-basic)
+   callerid="Custom Name" <101>
+
+Or in dialplan /etc/asterisk/extensions.conf:
+
+   exten => _1XX,1,Set(CALLERID(all)="Boss" <999>)
+    same => n,Dial(PJSIP/${EXTEN})
+
+════════════════════════════════════════════════════════════════════════════
+🔒 SECURITY TIPS
+════════════════════════════════════════════════════════════════════════════
+
+1. CHANGE DEFAULT PASSWORDS!
+   Edit: /etc/asterisk/pjsip.conf
+   Change: Alice@12345 to something secure
+
+2. Use strong passwords (if exposing to internet):
+   • Minimum 16 characters
+   • Mix letters, numbers, symbols
+
+3. Firewall (if needed):
+   • Allow UDP 5060 (SIP)
+   • Allow UDP 10000-20000 (RTP)
+   • Only from trusted IPs
+
+4. Keep on local network:
+   • Safest: Only use on same WiFi/LAN
+   • External: Use VPN (Tailscale, WireGuard)
+
+════════════════════════════════════════════════════════════════════════════
+❓ TROUBLESHOOTING
+════════════════════════════════════════════════════════════════════════════
+
+Linphone won't register:
+  1. Check Asterisk IP is correct
+  2. Verify Asterisk is running: asterisk -rx "core show version"
+  3. Check credentials match exactly
+  4. Check firewall isn't blocking port 5060
+
+No audio (one-way or both):
+  1. Ensure direct_media=no in pjsip.conf
+  2. Check RTP ports: 10000-20000 UDP
+  3. Try on same WiFi network first
+
+Calls drop after 30 seconds:
+  1. Add to endpoint: timers=no
+  2. Or increase: timers_sess_expires=1800
+
+Can't hear voicemail prompts:
+  1. Check sounds installed: ls /var/lib/asterisk/sounds/
+  2. Reinstall if needed
+
+════════════════════════════════════════════════════════════════════════════
+📚 MORE INFORMATION
+════════════════════════════════════════════════════════════════════════════
+
+Full Guide:
+  /opt/stuntbanana/LINPHONE_FREE_GUIDE.md
+
+Setup Guide (with trunk providers):
+  /opt/stuntbanana/ASTERISK_SETUP_GUIDE.md
+
+Quick Start (trunk providers):
+  /opt/stuntbanana/QUICK_START.md
+
+════════════════════════════════════════════════════════════════════════════
+
+💡 TIP: This is a completely FREE system. No monthly fees, no per-minute
+        charges. Perfect for family/office internal communication!
+
+════════════════════════════════════════════════════════════════════════════
